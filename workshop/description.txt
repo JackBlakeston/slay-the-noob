@@ -1,5 +1,7 @@
 [b]The player with the lowest total damage in a co-op run wears the NOOB hat.[/b]
 
+At rest sites, a cage drops over the hat wearer. You can still rest, smith and pick options as usual.
+
 Damage from the current fight counts. If players tie for last, the hat disappears. Cosmetic only.
 
 [b]Required[/b]

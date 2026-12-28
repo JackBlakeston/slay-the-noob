@@ -1,6 +1,6 @@
 namespace SlayTheNoob;
 
-/// One session per combat. Never accumulate damage here. The meter owns the run history.
+/// One session per combat or rest site. Never accumulate damage here. The meter owns the run history.
 internal sealed class HatSession
 {
     private ulong? _preview;

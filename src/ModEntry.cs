@@ -9,6 +9,7 @@ namespace SlayTheNoob;
 [ModInitializer(nameof(Initialize))]
 public static class ModEntry
 {
+    private static readonly RestSite Rest = new();
     private static readonly HatSprite Hat = new();
     private static readonly List<ulong> Roster = new();
     private static readonly string[] HeadNames = ["head", "Head", "HEAD"];
@@ -25,7 +26,7 @@ public static class ModEntry
     {
         if (_initialized) return;
         _initialized = true;
-        GD.Print("[SlayTheNoob] 0.2.4 loaded");
+        GD.Print("[SlayTheNoob] 0.3.0 loaded");
         if (Engine.GetMainLoop() is SceneTree scene)
             scene.ProcessFrame += Tick;
         else
@@ -54,9 +55,14 @@ public static class ModEntry
                 _pressed = false;
                 _nextPoll = 0;
             }
-            if (state is null || _session is null) return;
-            bool chord = Input.IsKeyPressed(Key.Ctrl) && Input.IsKeyPressed(Key.Shift)
-                         && Input.IsKeyPressed(Key.H);
+            if (state is null)
+            {
+                Rest.Tick();
+                return;
+            }
+            Rest.Clear();
+            if (_session is null) return;
+            bool chord = PreviewPressed();
             bool cycle = chord && !_pressed;
             _pressed = chord;
             ulong now = Time.GetTicksMsec();
@@ -80,9 +86,13 @@ public static class ModEntry
             // A cosmetic must never abort a combat action or spam errors every frame.
             if (Engine.GetMainLoop() is SceneTree tree) tree.ProcessFrame -= Tick;
             ClearTarget();
+            Rest.Clear();
             GD.PushWarning($"SlayTheNoob disabled: {ex.GetType().Name}: {ex.Message}");
         }
     }
+
+    internal static bool PreviewPressed() =>
+        Input.IsKeyPressed(Key.Ctrl) && Input.IsKeyPressed(Key.Shift) && Input.IsKeyPressed(Key.H);
 
     private static void SelectTarget(CombatState combat, ulong? id)
     {

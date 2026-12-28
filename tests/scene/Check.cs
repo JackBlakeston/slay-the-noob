@@ -150,9 +150,88 @@ public partial class Check : Node
             CombatManager.Instance.IsOverOrEnding = true;
             await WaitPoll();
             Verify(Hat(a)==null && Hat(b)==null, "room cleanup");
+            Set("_combat", null);
+            fresh.Result = "won";
+            Changed();
+            await CheckRestSite(fresh);
             GD.Print($"PASS: {_checks} Godot scene checks");
             GetTree().Quit();
         }
         catch (Exception ex) { GD.PrintErr(ex.ToString()); GetTree().Quit(1); }
+    }
+
+    private async Task CheckRestSite(CombatLog fight)
+    {
+        var room = new NRestSiteRoom();
+        NRestSiteRoom.Instance = room;
+        AddChild(room);
+        var players = CombatManager.Instance.State.Players;
+        foreach (var player in players)
+        {
+            var actor = new MegaCrit.Sts2.Core.Nodes.RestSite.NRestSiteCharacter
+            {
+                Player = player,
+                Position = new Vector2(player.NetId == 55 ? 180 : 620, 250),
+            };
+            actor.Hitbox.Size = new Vector2(130, 170);
+            actor.AddChild(actor.Hitbox);
+            room.Characters.Add(actor);
+            room.AddChild(actor);
+        }
+        var a = room.Characters[0];
+        var b = room.Characters[1];
+        b.Scale = new Vector2(-.8f, .8f);
+        await WaitPoll();
+        Verify(Hat(a) == null && Hat(b) != null, "rest uses completed encounters");
+        var cage = b.GetNode<Node2D>("CageFront");
+        Verify(b.GetNode<Node2D>("CageBack").ShowBehindParent, "rear bars");
+        Verify(cage.GlobalTransform.Determinant() > 0, "upright cage");
+        Verify(cage.GlobalPosition.Y < 0, "cage starts above the actor");
+        Verify(!b.GetChildren().Any(child => child is Control && child != b.Hitbox), "cosmetic adds no controls");
+        await WaitPoll();
+        await WaitPoll();
+        Verify(b.HasNode("CageFront/CageClang"), "impact plays clang");
+        await WaitPoll();
+        var landed = cage.GlobalPosition;
+        var box = new Rect2(516, 250, 104, 136);
+        Verify(Mathf.IsEqualApprox((cage.GlobalTransform * new Vector2(100,300)).X,
+            box.GetCenter().X), "centered on reflected hitbox");
+        Verify(Mathf.IsEqualApprox((cage.GlobalTransform * new Vector2(100,300)).Y,
+            box.End.Y + 12), "landed at feet");
+        b.Position += new Vector2(-40, 4);
+        await WaitPoll();
+        Verify(cage.GlobalPosition.IsEqualApprox(landed + new Vector2(-40,4)), "cage follows layout");
+        await WaitPoll();
+        await WaitPoll();
+        Verify(!b.HasNode("CageFront/CageClang"), "one shot finished");
+        fight.For("66").DamageDealt = 2;
+        Changed();
+        await WaitPoll();
+        Verify(!b.HasNode("CageFront") && !b.HasNode("CageBack") && Hat(b) == null, "tie clears all");
+        fight.For("66").DamageDealt = 8;
+        Changed();
+        await WaitPoll();
+        Verify(a.HasNode("CageFront") && Hat(a) != null && Hat(b) == null, "rest target switched");
+        fight.Players.Remove("55");
+        Changed();
+        await WaitPoll();
+        Verify(!a.HasNode("CageFront") && !b.HasNode("CageFront"), "missing scores");
+        players.RemoveAt(1);
+        room.Characters.Remove(b);
+        b.QueueFree();
+        await WaitPoll();
+        Verify(Hat(a) == null, "solo hidden");
+        MegaCrit.Sts2.Core.Saves.SaveManager.Instance.VolumeSfx = 0;
+        Keys(true);
+        await WaitPoll();
+        Keys(false);
+        Verify(Hat(a) != null && a.HasNode("CageFront"), "manual preview at rest");
+        await WaitPoll();
+        await WaitPoll();
+        Verify(!a.HasNode("CageFront/CageClang"), "muted landing");
+        NRestSiteRoom.Instance = null;
+        await WaitPoll();
+        Verify(a.GetChildCount() == 1, "exit cleanup");
+        room.QueueFree();
     }
 }

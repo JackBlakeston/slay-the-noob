@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.2.4 — Corrected the in-game author credit to Jack Blakeston.",
+  "changeNote": "v0.3.0 — The Cage of Shame. The lowest damage dealer now wears the hat at rest sites and gets a personal cage, complete with a landing clang.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []

@@ -6,6 +6,8 @@
 
 **Whoever deals the least damage in a co-op run wears the NOOB hat.** Overtake a teammate and the hat moves to their head. Tie for last and everyone gets a break.
 
+At rest sites, the Cage of Shame drops over the hat wearer with a clang. It uses the same run totals as combat and lets clicks pass through. The clang follows the master and sound effects volume settings.
+
 By **Jack Blakeston** · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865189688) · [Required damage meter](https://steamcommunity.com/sharedfiles/filedetails/?id=3809103316)
 
 A client-side cosmetic for Slay the Spire 2. Install the same build and StS2 Damage Meter & Logs 0.9.7 on each machine that should draw the hat. Enable CombatStats. Dynamic Santa Hat can be disabled. Turn it off when checking the fit so both hats do not overlap.
@@ -38,7 +40,7 @@ For the optional test scene use Godot 4.5.1 .NET, with MeterPath still exported.
     dotnet build SceneCheck.csproj
     godot --headless --path .
 
-The test project uses a minimal game stub and the actual CombatStats assembly. Only tests populate synthetic meter data. Never install test output in the game. The mod reads Tracker.RunTotals when the fight or revision changes. It never writes to the meter. Compiled against Book.StS2.RefLib 0.115.0-beta. Tested on macOS with the public beta and Couch Co-op.
+The test project uses a minimal game stub and the actual CombatStats assembly. Only tests populate synthetic meter data. Never install test output in the game. The mod reads Tracker.RunTotals when the fight, run or meter revision changes. It never writes to the meter. Compiled against Book.StS2.RefLib 0.115.0-beta. Tested on macOS with the public beta and Couch Co-op.
 
 ## Release staging
 

@@ -2,7 +2,7 @@ using Godot;
 
 namespace SlayTheNoob;
 
-/// A single input-transparent sprite. Positions are in combat canvas coordinates.
+/// A single input-transparent sprite. Positions are in canvas coordinates.
 /// Texture is embedded so there is no editor, PCK or external file path requirement.
 internal sealed class HatSprite
 {

@@ -12,7 +12,7 @@ namespace MegaCrit.Sts2.Core.Modding
 namespace MegaCrit.Sts2.Core.Combat
 {
     public sealed class Creature { public bool IsDead { get; set; } }
-    public sealed record Player(ulong NetId, Creature Creature) { public CharacterStub Character { get; } = new(); }
+    public sealed record Player(ulong NetId, Creature Creature) { public CharacterStub Character { get; } = new(); public CombatState RunState => CombatManager.Instance.State; }
     public class CharacterStub { public CharacterStub Id => this; public string Entry => "IRONCLAD"; }
     public sealed class CombatState { public List<Player> Players { get; } = []; }
     public sealed class CombatManager
@@ -51,5 +51,43 @@ namespace MegaCrit.Sts2.Core.Nodes.Combat
         public Creature Entity { get; } = new();
         public bool IsPlayingDeathAnimation { get; set; }
         public Control Hitbox => this;
+    }
+}
+
+namespace MegaCrit.Sts2.Core.Nodes.Rooms
+{
+    public partial class NRestSiteRoom : Control
+    {
+        public static NRestSiteRoom? Instance { get; set; }
+        public List<RestSite.NRestSiteCharacter> Characters { get; } = [];
+    }
+}
+
+namespace MegaCrit.Sts2.Core.Nodes.RestSite
+{
+    public partial class NRestSiteCharacter : Node2D
+    {
+        public Player Player { get; set; } = null!;
+        public Control Hitbox { get; } = new();
+    }
+}
+
+namespace MegaCrit.Sts2.Core.Bindings.MegaSpine
+{
+    public sealed class MegaSprite(Node2D node)
+    {
+        public Transform2D? GetGlobalBoneTransform(string name) =>
+            name == "head" ? node.GlobalTransform : null;
+    }
+}
+
+namespace MegaCrit.Sts2.Core.Saves
+{
+    public sealed class SaveManager
+    {
+        public static SaveManager Instance { get; } = new();
+        public SaveManager SettingsSave => this;
+        public float VolumeMaster { get; set; } = 1;
+        public float VolumeSfx { get; set; } = 1;
     }
 }
