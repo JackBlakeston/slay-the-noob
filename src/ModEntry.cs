@@ -25,7 +25,7 @@ public static class ModEntry
     {
         if (_initialized) return;
         _initialized = true;
-        GD.Print("[SlayTheNoob] 0.2.3 loaded");
+        GD.Print("[SlayTheNoob] 0.2.4 loaded");
         if (Engine.GetMainLoop() is SceneTree scene)
             scene.ProcessFrame += Tick;
         else
