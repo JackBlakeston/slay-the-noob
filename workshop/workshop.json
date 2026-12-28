@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "First Workshop release (v0.2.1). Live co-op damage rankings, head tracking, a manual preview shortcut and corrected pause overlay layering.",
+  "changeNote": "v0.2.2: Shortened the Workshop description and removed preview shortcut instructions.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []

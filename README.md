@@ -18,8 +18,6 @@ For Windows and Linux use the mods directory beside the game executable. To unin
 
 ## Check the fit and score
 
-Ctrl+Shift+H cycles through players during combat and returns to automatic mode after the last player. In solo press once to see the hat and once to clear. A new combat resets preview mode.
-
 In co-op start with a tie, deal damage with one player, then have the other overtake them. Check the second fight against the meter's whole-run totals. The meter includes the active fight. This build uses its raw DamageDealt score (hitter attribution), even if the overlay is configured to give Vulnerable credit to the applier. No support adjustment or network traffic is added. A tie at the minimum hides the hat, as do missing scores and a fallen wearer. Players are identified by NetId.
 
 The game API and head measurements may change with patches or replacement skins. If the fit is off, capture a screenshot with the character name, game build and any skin mods. For a load problem check the game log for SlayTheNoob and CombatStats.
