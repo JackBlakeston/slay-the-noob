@@ -42,6 +42,7 @@ public partial class Check : Node
     {
         try
         {
+            CheckSaveProfiles();
             var a = Spawn(55, 190);
             var b = Spawn(66, 600);
             b.Visuals.SpineBody.Head = new Vector2(650,225);

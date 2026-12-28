@@ -12,6 +12,10 @@ By **Jack Blakeston** · [Steam Workshop](https://steamcommunity.com/sharedfiles
 
 A client-side cosmetic for Slay the Spire 2. Install the same build and StS2 Damage Meter & Logs 0.9.7 on each machine that should draw the hat. Enable CombatStats. Dynamic Santa Hat can be disabled. Turn it off when checking the fit so both hats do not overlap.
 
+## Save profiles
+
+Damage Meter 0.9.7 uses the normal save folder when running alone. With just these two cosmetic mods enabled, Slay the Noob preserves that choice. With any additional mod, the game and your other mods determine the save folder. Progress earned in a separate modded profile stays there. This fix never copies, merges or deletes saves.
+
 ## Install
 
 Subscribe to both Workshop items above. For a manual build, run the staging script below and copy the two files from `bin/workshop/content` into `mods/SlayTheNoob/` while the game is closed. Use only one installation at a time. Replace the old preview if present. Enable Slay the Noob in the game and restart if prompted. On macOS the default location is

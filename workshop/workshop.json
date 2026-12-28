@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.3.0 — The Cage of Shame. The lowest damage dealer now wears the hat at rest sites and gets a personal cage, complete with a landing clang.",
+  "changeNote": "v0.3.1 — Keep the Damage Meter-only profile when adding Slay the Noob. Includes the rest-site Cage of Shame.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []
