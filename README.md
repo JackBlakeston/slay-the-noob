@@ -40,7 +40,7 @@ The test project uses a minimal game stub and the actual CombatStats assembly. O
 
 ## Release staging
 
-With `MeterPath` set, run `bash workshop/stage.sh` from the repository root. Only the mod DLL and manifest belong in Workshop content. The listing text and metadata are in `workshop/`. Keep the original publisher workspace and its upload receipts outside Git. Use [Mega Crit’s uploader](https://github.com/megacrit/sts2-mod-uploader) with the existing item ID `3865189688` for updates. No automatic publishing is configured.
+With `MeterPath` set, run `bash workshop/stage.sh` from the repository root. Only the mod DLL and manifest belong in Workshop content. The script also stages the cover, description and metadata in `bin/workshop/`. Keep the original publisher workspace and its upload receipts outside Git. Use [Mega Crit’s uploader](https://github.com/megacrit/sts2-mod-uploader) with the existing item ID `3865189688` for updates. No automatic publishing is configured.
 
 ## Credits
 

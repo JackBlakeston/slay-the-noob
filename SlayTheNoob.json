@@ -2,7 +2,7 @@
   "id": "SlayTheNoob",
   "name": "Slay the Noob",
   "author": "Jack & friends",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "A cosmetic NOOB hat for the player with the lowest total damage in a co-op run. The hat disappears on ties.",
   "has_pck": false,
   "has_dll": true,
