@@ -1,0 +1,16 @@
+bin/
+obj/
+.godot/
+.vs/
+.idea/
+.DS_Store
+*.user
+*.dll
+*.pdb
+*.dylib
+*.pck
+*.zip
+*.log
+.env*
+mod_id.txt
+uploaded_content.txt

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Version>0.2.1</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>embedded</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Book.StS2.RefLib" Version="0.115.0-beta" ExcludeAssets="build;buildTransitive" PrivateAssets="all" />
+    <Reference Include="CombatStats" HintPath="$(MeterPath)" Private="false" />
+    <EmbeddedResource Include="assets/noob.png" LogicalName="SlayTheNoob.noob.png" />
+    <None Update="SlayTheNoob.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

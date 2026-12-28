@@ -1,0 +1,11 @@
+{
+  "id": "SlayTheNoob",
+  "name": "Slay the Noob",
+  "author": "Jack & friends",
+  "version": "0.2.1",
+  "description": "A NOOB hat for the unique lowest damage dealer in co-op. Ctrl+Shift+H cycles preview targets and returns to automatic mode.",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [{"id":"CombatStats","min_version":"0.9.7"}],
+  "affects_gameplay": false
+}

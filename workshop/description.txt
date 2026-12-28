@@ -1,0 +1,21 @@
+[b]Whoever has dealt the least damage this run wears the NOOB hat.[/b]
+
+Overtake a teammate and the hat lands on their head. Tie for last and everyone gets a break. Yes, this is deeply unfair to the person keeping the whole team alive.
+
+[b]How it works[/b]
+[list]
+[*]Counts damage across the whole run, including the fight you're in.
+[*]Uses the damage credited to the hitter in the meter's run totals, even if your live panel assigns Vulnerable bonuses differently.
+[*]The hat follows the wearer's head. If they fall, it hides until they're back or someone else takes last place.
+[*]Cosmetic only. No changes to cards, enemies, rewards or combat.
+[/list]
+
+[b]Required[/b]
+Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809103316]StS2 Damage Meter & Logs[/url] (0.9.7 or newer) and enable both mods. Everyone who wants to see the hat on their screen needs both. Dynamic Santa Hat is optional.
+
+[b]Try it solo[/b]
+Press [b]Ctrl + Shift + H[/b] during combat to preview the hat. Press again to clear it in solo. In co-op the shortcut cycles through each player, then returns to automatic mode. Each new fight starts in automatic mode.
+
+Tested on macOS on the public-beta branch, including a local Couch Co-op session. Custom skins can change the fit. If a hat looks off, please share a screenshot and the character and skin you used.
+
+Thanks to Keegan for StS2 Damage Meter & Logs and LCyoutousY for the character attachment measurements in [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860231648]Dynamic Santa Hat[/url].

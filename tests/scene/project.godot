@@ -1,0 +1,8 @@
+config_version=5
+[application]
+config/name="SceneCheck"
+run/main_scene="res://Check.tscn"
+[dotnet]
+project/assembly_name="SceneCheck"
+[rendering]
+renderer/rendering_method="gl_compatibility"
