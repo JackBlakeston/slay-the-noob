@@ -1,6 +1,8 @@
 # Slay the Noob
 
-<img src="assets/noob.png" width="125" align="right" alt="NOOB paper hat">
+<p align="center">
+  <img src="assets/workshop-cover.png" width="420" alt="The Silent and Defect stand beside a tearful Ironclad wearing the NOOB hat.">
+</p>
 
 **Whoever deals the least damage in a co-op run wears the NOOB hat.** Overtake a teammate and the hat moves to their head. Tie for last and everyone gets a break.
 
