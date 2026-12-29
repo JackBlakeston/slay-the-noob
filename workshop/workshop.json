@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.3.4 — Clearer faces and hats at camp, reinforced corners and a brass padlock. Includes the Damage Meter profile fix.",
+  "changeNote": "v0.3.5 — Added depth and shading to the brass padlock at rest sites.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []

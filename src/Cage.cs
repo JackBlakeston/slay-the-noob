@@ -174,21 +174,52 @@ internal sealed class Cage
         var pivot = P(0,1,197);
         var axis = _view.Across / 78;
         node.DrawSetTransformMatrix(new Transform2D(axis, Vector2.Down, pivot));
-        node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, edge, 9, true);
-        node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, rim, 4, true);
-        // Chamfered brass lock with a dark lower bevel and a cut keyhole.
-        void Plate(float w, float top, float bottom, Color color) =>
-            node.DrawColoredPolygon(new Vector2[] {
-                new(-w + 5, top), new(w - 5, top), new(w, top + 5), new(w, bottom - 5),
-                new(w - 5, bottom), new(-w + 5, bottom), new(-w, bottom - 5), new(-w, top + 5)
-            }, color);
-        Plate(20, 1, 36, edge);
-        Plate(17, 4, 33, bronze);
-        Plate(17, 4, 29, gleam);
-        Plate(15, 8, 29, new Color("de963e"));
-        node.DrawCircle(new(0, 15), 4.5f, edge);
-        node.DrawColoredPolygon(new Vector2[] { new(-1.5f, 15), new(1.5f, 15),
-            new(4, 25), new(-4, 25) }, edge);
+        // Express the outward extrusion in the door's sheared coordinate system.
+        // This keeps the top visible and swaps the shaded cheek across the fire.
+        var outwards = _view.Forward * (18f / (78 * .78f));
+        float dx = outwards.X / axis.X;
+        var depth = new Vector2(dx, outwards.Y - dx * axis.Y);
+        var arch = new Vector2(0, 5) + depth * .5f;
+        node.DrawArc(arch, 11, Mathf.Pi, Mathf.Tau, 24, edge, 10, true);
+        node.DrawArc(arch, 11, Mathf.Pi, Mathf.Tau, 24, bronze, 6, true);
+        node.DrawArc(arch - Vector2.Down, 11, Mathf.Pi, Mathf.Tau, 24, rim, 3, true);
+        node.DrawArc(arch - Vector2.Down, 12, 3.65f, 4.95f, 12, gleam, 1.6f, true);
+
+        Vector2[] Outline(float w, float top, float bottom) =>
+        [
+            new(-w + 5, top), new(w - 5, top), new(w, top + 5), new(w, bottom - 5),
+            new(w - 5, bottom), new(-w + 5, bottom), new(-w, bottom - 5), new(-w, top + 5)
+        ];
+        var body = Outline(20, 2, 36);
+        node.DrawColoredPolygon(body, edge);
+        for (int i = 0; i < body.Length; i++)
+        {
+            var a = body[i];
+            var b = body[(i + 1) % body.Length];
+            if ((b - a).Cross(depth) <= .01f) continue;
+            var shade = i switch {
+                0 => new Color("ffcd70"),
+                1 or 7 => new Color("bb7436"),
+                2 or 6 => new Color("824024"),
+                _ => new Color("512830")
+            };
+            node.DrawColoredPolygon([a, b, b + depth, a + depth], shade);
+            node.DrawLine(a, b, edge, 2, true);
+            node.DrawLine(a, a + depth, edge, 1.5f, true);
+            node.DrawLine(b, b + depth, edge, 1.5f, true);
+        }
+        node.DrawSetTransformMatrix(new Transform2D(axis, Vector2.Down, pivot + outwards));
+        node.DrawColoredPolygon(body, edge);
+        node.DrawColoredPolygon(Outline(17.5f, 4, 34), bronze);
+        node.DrawColoredPolygon(Outline(17.5f, 4, 31), gleam);
+        node.DrawColoredPolygon(Outline(15.5f, 7, 31), new Color("e49a3b"));
+        void Keyhole(float y, Color color)
+        {
+            node.DrawCircle(new(0, y), 5, color);
+            node.DrawColoredPolygon([new(-1.5f, y), new(1.5f, y), new(4, y + 11), new(-4, y + 11)], color);
+        }
+        Keyhole(17.5f, gleam);
+        Keyhole(16, edge);
     }
 
     private static void PlayClang(Node parent)
