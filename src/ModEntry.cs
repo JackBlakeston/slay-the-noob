@@ -27,7 +27,7 @@ public static class ModEntry
         if (_initialized) return;
         MeterSaveCompatibility.Install();
         _initialized = true;
-        GD.Print("[SlayTheNoob] 0.3.6 loaded");
+        GD.Print("[SlayTheNoob] 0.3.7 loaded");
         if (Engine.GetMainLoop() is SceneTree scene)
             scene.ProcessFrame += Tick;
         else

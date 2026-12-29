@@ -132,20 +132,21 @@ internal sealed class Cage
         }
 
         // Wrap the grille around all four walls below a single continuous rail.
-        // Only the structural corner posts extend above it.
-        void Grille(Vector2 from, Vector2 to, int gaps)
+        // Leave only the front window open above the rail.
+        void Grille(Vector2 from, Vector2 to, int gaps, bool fullHeight)
         {
             for (int i = 1; i < gaps; i++)
             {
-                var top = from.Lerp(to, (float)i / gaps);
-                Beam(top, top + Vector2.Down * (260 - rail), 3);
+                var joint = from.Lerp(to, (float)i / gaps);
+                var top = fullHeight ? joint - Vector2.Down * (rail - 38) : joint;
+                Beam(top, joint + Vector2.Down * (260 - rail), 3);
             }
             Beam(from, to, 7);
         }
         float sideWidth = Mathf.Abs(_view.Forward.X) * 2;
         if (sideWidth > 1)
-            Grille(P(side, -1, rail), P(side, 1, rail), Mathf.Clamp((int)(sideWidth / 12), 1, 4));
-        Grille(P(-1, z, rail), P(1, z, rail), 6);
+            Grille(P(side, -1, rail), P(side, 1, rail), Mathf.Clamp((int)(sideWidth / 12), 1, 4), fullHeight: true);
+        Grille(P(-1, z, rail), P(1, z, rail), 6, fullHeight: behind);
         foreach (float y in new[] { 38f, 260f })
         {
             if (Mathf.Abs(_view.Forward.X) > .5f) Beam(P(side,-1,y), P(side,1,y), 9);

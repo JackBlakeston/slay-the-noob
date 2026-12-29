@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.3.6 — Raised the cage rail and padlock, moved the bars below the rail and opened up the view around the hat.",
+  "changeNote": "v0.3.7 — Restored full-height bars on the sides and back. Only the front is open above the rail.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []
