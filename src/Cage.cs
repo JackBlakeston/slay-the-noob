@@ -119,30 +119,33 @@ internal sealed class Cage
         float z = behind ? -1 : 1;
         float side = _view.Turn > 0 ? -z : z;
         Vector2 P(float x, float d, float y) => _view.Point(x, d, y);
-        void Post(float x, float d, float w) => Beam(P(x,d,38), P(x,d,260), w);
-        if (behind)
-        {
-            foreach (float x in new[] { -.66f, -.33f, 0, .33f, .66f }) Post(x, z, 3);
-            Post(side, z, 7);
-        }
+        const float rail = 179;
+        void Corner(float x, float d) => Beam(P(x, d, 38), P(x, d, 260), 7);
+        if (behind) Corner(side, z);
         else
         {
-            Post(-1, z, 7);
-            Post(1, z, 7);
-            // Keep the face and hat clear on narrow seats. Short braces frame
-            // the opening and the grille resumes below the latch.
+            Corner(-1, z);
+            Corner(1, z);
+            if (Mathf.Abs(_view.Forward.X) > .5f) Corner(side, -1);
             foreach (float x in new[] { -1f, 1f })
-            {
                 Beam(P(x, z, 66), P(x * .63f, z, 38), 5);
-                Beam(P(x * .57f, z, 197), P(x * .57f, z, 260), 4);
-            }
         }
-        if (Mathf.Abs(_view.Forward.X) > 5)
+
+        // Wrap the grille around all four walls below a single continuous rail.
+        // Only the structural corner posts extend above it.
+        void Grille(Vector2 from, Vector2 to, int gaps)
         {
-            Post(side, -.33f, 3);
-            Post(side, .33f, 3);
+            for (int i = 1; i < gaps; i++)
+            {
+                var top = from.Lerp(to, (float)i / gaps);
+                Beam(top, top + Vector2.Down * (260 - rail), 3);
+            }
+            Beam(from, to, 7);
         }
-        if (!behind && Mathf.Abs(_view.Forward.X) > .5f) Post(side, -1, 7);
+        float sideWidth = Mathf.Abs(_view.Forward.X) * 2;
+        if (sideWidth > 1)
+            Grille(P(side, -1, rail), P(side, 1, rail), Mathf.Clamp((int)(sideWidth / 12), 1, 4));
+        Grille(P(-1, z, rail), P(1, z, rail), 6);
         foreach (float y in new[] { 38f, 260f })
         {
             if (Mathf.Abs(_view.Forward.X) > .5f) Beam(P(side,-1,y), P(side,1,y), 9);
@@ -153,7 +156,6 @@ internal sealed class Cage
         if (behind) return;
         // Project the whole door hardware onto the front face. Its horizontal
         // axis follows the rail, and the shackle still hangs vertically.
-        Beam(P(-1,1,197), P(1,1,197), 7);
         void Collar(Vector2 p)
         {
             node.DrawRect(new Rect2(p.X - 6, p.Y - 4, 12, 8), edge);
@@ -164,14 +166,14 @@ internal sealed class Cage
         {
             Collar(P(x, 1, 49));
             Collar(P(x, 1, 249));
-            Rivet(P(x, 1, 197));
+            Rivet(P(x, 1, rail));
         }
         if (Mathf.Abs(_view.Forward.X) > 5)
         {
             Collar(P(side, -1, 49));
             Collar(P(side, -1, 249));
         }
-        var pivot = P(0,1,197);
+        var pivot = P(0, 1, rail);
         var axis = _view.Across / 78;
         node.DrawSetTransformMatrix(new Transform2D(axis, Vector2.Down, pivot));
         // Express the outward extrusion in the door's sheared coordinate system.

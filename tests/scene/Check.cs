@@ -166,7 +166,7 @@ public partial class Check : Node
         var room = new NRestSiteRoom { Size = new Vector2(820, 600) };
         var left = new SeatView(1, 264, 504);
         var right = new SeatView(-1, 264, 504);
-        Verify(left.Point(0,1,197).X > 100 && right.Point(0,1,197).X < 100,
+        Verify(left.Point(0,1,179).X > 100 && right.Point(0,1,179).X < 100,
             "door hardware faces the campfire");
         Verify(left.Across.Y < 0 && right.Across.Y > 0, "opposite rail slopes");
         Verify(SeatView.Facing(410,410,200) == 0, "center seat is neutral");

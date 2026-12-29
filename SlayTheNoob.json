@@ -2,7 +2,7 @@
   "id": "SlayTheNoob",
   "name": "Slay the Noob",
   "author": "Jack Blakeston",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "The lowest damage dealer in co-op wears the NOOB hat and gets caged at rest sites. Ties give everyone a break.",
   "has_pck": false,
   "has_dll": true,
