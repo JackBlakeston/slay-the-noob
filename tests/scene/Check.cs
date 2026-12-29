@@ -185,6 +185,8 @@ public partial class Check : Node
         await WaitPoll();
         Verify(Hat(a) == null && Hat(b) != null, "rest uses completed encounters");
         var cage = b.GetNode<Node2D>("CageFront");
+        var shadow = b.GetNode<Node2D>("CageShadow");
+        var floor = shadow.GlobalPosition;
         Verify(b.GetNode<Node2D>("CageBack").ShowBehindParent, "rear bars");
         Verify(cage.GlobalTransform.Determinant() > 0, "upright cage");
         Verify(cage.GlobalPosition.Y < 0, "cage starts above the actor");
@@ -197,8 +199,9 @@ public partial class Check : Node
         var box = new Rect2(516, 250, 104, 136);
         Verify(Mathf.IsEqualApprox((cage.GlobalTransform * new Vector2(100,300)).X,
             box.GetCenter().X), "centered on reflected hitbox");
-        Verify(Mathf.IsEqualApprox((cage.GlobalTransform * new Vector2(100,300)).Y,
-            box.End.Y + 12), "landed at feet");
+        Verify(shadow.GlobalPosition.IsEqualApprox(floor) && landed.IsEqualApprox(floor), "stationary shadow");
+        Verify((cage.GlobalTransform * new Vector2(100,260)).Y < box.End.Y &&
+            (cage.GlobalTransform * new Vector2(100,294)).Y > box.End.Y, "base surrounds feet");
         b.Position += new Vector2(-40, 4);
         await WaitPoll();
         Verify(cage.GlobalPosition.IsEqualApprox(landed + new Vector2(-40,4)), "cage follows layout");
@@ -208,7 +211,7 @@ public partial class Check : Node
         fight.For("66").DamageDealt = 2;
         Changed();
         await WaitPoll();
-        Verify(!b.HasNode("CageFront") && !b.HasNode("CageBack") && Hat(b) == null, "tie clears all");
+        Verify(!b.HasNode("CageFront") && !b.HasNode("CageBack") && !b.HasNode("CageShadow") && Hat(b) == null, "tie clears all");
         fight.For("66").DamageDealt = 8;
         Changed();
         await WaitPoll();
