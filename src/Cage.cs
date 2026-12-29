@@ -94,20 +94,25 @@ internal sealed class Cage
     private void DrawLayer(Node2D node, bool behind)
     {
         var edge = new Color("16151e");
-        var steel = new Color(behind ? "353443" : "545263");
-        var rim = new Color(behind ? "69575a" : "c4a06a");
+        var steel = new Color(behind ? "302f39" : "504c56");
+        var rim = new Color(behind ? "60545a" : "dfad69");
+        var bronze = new Color(behind ? "493940" : "96613e");
+        var gleam = new Color("ffe09c");
         void Beam(Vector2 a, Vector2 b, float width)
         {
             node.DrawLine(a, b, edge, width + 3, true);
             node.DrawLine(a, b, steel, width, true);
             var n = (b - a).Normalized().Orthogonal();
-            if (n.Y > 0) n = -n;
+            if (n.Y > 0 || (n.Y == 0 && n.X * _view.Turn < 0)) n = -n;
+            if (!behind && width >= 7)
+                node.DrawLine(a - n * width * .31f, b - n * width * .31f, new Color("34303a"), width * .28f, true);
             node.DrawLine(a + n * width * .32f, b + n * width * .32f, rim, 1.5f, true);
         }
         void Rivet(Vector2 p)
         {
             node.DrawCircle(p, 3.4f, edge);
             node.DrawCircle(p - Vector2.One * .7f, 2.1f, rim);
+            if (!behind) node.DrawCircle(p - Vector2.One * 1.3f, .9f, gleam);
         }
         // The near wall changes sides across the fire. Split both the rails
         // and uprights by visibility so the seated sprite hides the far wall.
@@ -124,8 +129,13 @@ internal sealed class Cage
         {
             Post(-1, z, 7);
             Post(1, z, 7);
-            Post(-.72f, z, 4);
-            Post(.72f, z, 4);
+            // Keep the face and hat clear on narrow seats. Short braces frame
+            // the opening and the grille resumes below the latch.
+            foreach (float x in new[] { -1f, 1f })
+            {
+                Beam(P(x, z, 66), P(x * .63f, z, 38), 5);
+                Beam(P(x * .57f, z, 197), P(x * .57f, z, 260), 4);
+            }
         }
         if (Mathf.Abs(_view.Forward.X) > 5)
         {
@@ -143,17 +153,42 @@ internal sealed class Cage
         if (behind) return;
         // Project the whole door hardware onto the front face. Its horizontal
         // axis follows the rail, and the shackle still hangs vertically.
-        Beam(P(-.72f,1,197), P(.72f,1,197), 7);
+        Beam(P(-1,1,197), P(1,1,197), 7);
+        void Collar(Vector2 p)
+        {
+            node.DrawRect(new Rect2(p.X - 6, p.Y - 4, 12, 8), edge);
+            node.DrawRect(new Rect2(p.X - 5, p.Y - 3, 10, 6), bronze);
+            node.DrawRect(new Rect2(p.X - 5, p.Y - 3, 10, 1.5f), rim);
+        }
+        foreach (float x in new[] { -1f, 1f })
+        {
+            Collar(P(x, 1, 49));
+            Collar(P(x, 1, 249));
+            Rivet(P(x, 1, 197));
+        }
+        if (Mathf.Abs(_view.Forward.X) > 5)
+        {
+            Collar(P(side, -1, 49));
+            Collar(P(side, -1, 249));
+        }
         var pivot = P(0,1,197);
         var axis = _view.Across / 78;
         node.DrawSetTransformMatrix(new Transform2D(axis, Vector2.Down, pivot));
         node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, edge, 9, true);
         node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, rim, 4, true);
-        node.DrawRect(new Rect2(-18,2,36,31), edge);
-        node.DrawRect(new Rect2(-15,5,30,25), new Color("cf8737"));
-        node.DrawRect(new Rect2(-15,5,30,5), new Color("ffd783"));
-        node.DrawCircle(new(0,15), 4, edge);
-        node.DrawLine(new(0,16), new(0,24), edge, 4);
+        // Chamfered brass lock with a dark lower bevel and a cut keyhole.
+        void Plate(float w, float top, float bottom, Color color) =>
+            node.DrawColoredPolygon(new Vector2[] {
+                new(-w + 5, top), new(w - 5, top), new(w, top + 5), new(w, bottom - 5),
+                new(w - 5, bottom), new(-w + 5, bottom), new(-w, bottom - 5), new(-w, top + 5)
+            }, color);
+        Plate(20, 1, 36, edge);
+        Plate(17, 4, 33, bronze);
+        Plate(17, 4, 29, gleam);
+        Plate(15, 8, 29, new Color("de963e"));
+        node.DrawCircle(new(0, 15), 4.5f, edge);
+        node.DrawColoredPolygon(new Vector2[] { new(-1.5f, 15), new(1.5f, 15),
+            new(4, 25), new(-4, 25) }, edge);
     }
 
     private static void PlayClang(Node parent)
