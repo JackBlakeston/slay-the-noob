@@ -32,7 +32,7 @@ internal sealed class HatSprite
         _sprite = null;
     }
 
-    public void Place(Node parent, Rect2 box, Transform2D? head, Fit? fit)
+    public void Place(Node parent, Rect2 box, Transform2D? head, Fit? fit, float facing = 0)
     {
         if (box.Size.Y <= 0 || !box.IsFinite()) { Clear(); return; }
         if (!GodotObject.IsInstanceValid(_sprite) || _sprite!.IsQueuedForDeletion() ||
@@ -65,9 +65,14 @@ internal sealed class HatSprite
         // Keep normal scene order and inherited tint. The head pose is already in
         // canvas space, so set the complete global transform once to avoid applying
         // a co-op parent's scale, rotation or reflection twice.
-        var origin = anchor - new Vector2(side * .5f, side * .965f).Rotated(angle);
+        // The rest pose leans toward the fire. Project around the hem so
+        // the attachment point and readable lettering survive parent mirroring.
+        angle += facing * .14f;
+        if (head is null) anchor.X += facing * box.Size.X * .075f;
+        float squeeze = 1 - .13f * Mathf.Abs(facing);
+        var origin = anchor - new Vector2(side * .5f * squeeze, side * .965f).Rotated(angle);
         float scale = side / _texture!.GetWidth();
         var axis = Vector2.FromAngle(angle) * scale;
-        _sprite.GlobalTransform = new Transform2D(axis, new Vector2(-axis.Y, axis.X), origin);
+        _sprite.GlobalTransform = new Transform2D(axis * squeeze, new Vector2(-axis.Y, axis.X), origin);
     }
 }

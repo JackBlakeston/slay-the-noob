@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.3.2 — Rounded the cage to match the campfire perspective and added a grounded shadow. Includes the Damage Meter save profile fix.",
+  "changeNote": "v0.3.3 — The cage door and hat now turn toward the campfire with each seat. Includes the Damage Meter profile fix.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []

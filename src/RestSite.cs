@@ -62,8 +62,12 @@ internal sealed class RestSite
             var box = hitbox.GetGlobalTransform() * new Rect2(Vector2.Zero, hitbox.Size);
             if (!box.IsFinite() || !box.HasArea() || target.GlobalTransform.Determinant() == 0) return;
             var head = Head(target, now);
-            _hat.Place(target, box, head, null);
-            _cage.Place(target, box, now);
+            // Use canvas coordinates, independent of player order, camera scale and mirroring.
+            var bounds = room.GetGlobalTransform() * new Rect2(Vector2.Zero, room.Size);
+            if (bounds.Size.X <= 0) bounds = room.GetViewportRect();
+            float facing = SeatView.Facing(box.GetCenter().X, bounds.GetCenter().X, bounds.Size.X * .24f);
+            _hat.Place(target, box, head, null, facing);
+            _cage.Place(target, box, now, facing);
         }
         catch (Exception ex)
         {

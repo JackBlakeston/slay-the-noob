@@ -163,7 +163,20 @@ public partial class Check : Node
 
     private async Task CheckRestSite(CombatLog fight)
     {
-        var room = new NRestSiteRoom();
+        var room = new NRestSiteRoom { Size = new Vector2(820, 600) };
+        var left = new SeatView(1, 264, 504);
+        var right = new SeatView(-1, 264, 504);
+        Verify(left.Point(0,1,197).X > 100 && right.Point(0,1,197).X < 100,
+            "door hardware faces the campfire");
+        Verify(left.Across.Y < 0 && right.Across.Y > 0, "opposite rail slopes");
+        Verify(SeatView.Facing(410,410,200) == 0, "center seat is neutral");
+        foreach (float turn in new[] { -1f, -.6f, 0f, .6f, 1f })
+        {
+            var view = new SeatView(turn, 160, 360);
+            Verify(Mathf.IsEqualApprox(Mathf.Abs(view.Forward.X) + view.Across.X, 94),
+                "yaw stays inside seat width");
+            Verify(view.Depth <= 34.001f && view.Forward.Y > 0, "bounded floor depth");
+        }
         NRestSiteRoom.Instance = room;
         AddChild(room);
         var players = CombatManager.Instance.State.Players;
@@ -184,6 +197,8 @@ public partial class Check : Node
         b.Scale = new Vector2(-.8f, .8f);
         await WaitPoll();
         Verify(Hat(a) == null && Hat(b) != null, "rest uses completed encounters");
+        Verify(Hat(b)!.GlobalTransform.X.Y < 0 && Hat(b)!.GlobalTransform.Determinant() > 0,
+            "right hat leans inward without reversing text");
         var cage = b.GetNode<Node2D>("CageFront");
         var shadow = b.GetNode<Node2D>("CageShadow");
         var floor = shadow.GlobalPosition;
@@ -204,7 +219,14 @@ public partial class Check : Node
             (cage.GlobalTransform * new Vector2(100,294)).Y > box.End.Y, "base surrounds feet");
         b.Position += new Vector2(-40, 4);
         await WaitPoll();
-        Verify(cage.GlobalPosition.IsEqualApprox(landed + new Vector2(-40,4)), "cage follows layout");
+        // Turning changes the projected footprint. Its contact point, not the
+        // top-left corner of the drawing canvas, tracks the moved hitbox.
+        var moved = box.GetCenter().X - 40;
+        var movedView = new SeatView(SeatView.Facing(moved, 410, 820 * .24f),
+            box.Size.X * 1.10f, box.Size.Y * 1.80f);
+        var foot = cage.GlobalTransform * new Vector2(100, 260 + movedView.Depth * .45f);
+        Verify(foot.IsEqualApprox(new Vector2(moved, box.End.Y + 4)), "cage follows layout");
+        Verify(shadow.GlobalTransform.IsEqualApprox(cage.GlobalTransform), "shadow tracks seat turn");
         await WaitPoll();
         await WaitPoll();
         Verify(!b.HasNode("CageFront/CageClang"), "one shot finished");
@@ -216,6 +238,11 @@ public partial class Check : Node
         Changed();
         await WaitPoll();
         Verify(a.HasNode("CageFront") && Hat(a) != null && Hat(b) == null, "rest target switched");
+        Verify(Hat(a)!.GlobalTransform.X.Y > 0, "left hat leans inward");
+        a.Position += new Vector2(330, 0);
+        await WaitPoll();
+        Verify(Hat(a)!.GlobalTransform.X.Y < 0, "same wearer tracks a seat change");
+        a.Position -= new Vector2(330, 0);
         fight.Players.Remove("55");
         Changed();
         await WaitPoll();

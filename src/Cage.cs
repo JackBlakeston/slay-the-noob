@@ -7,9 +7,7 @@ namespace SlayTheNoob;
 // Node2D has no input hitbox, so the room's controls keep receiving clicks.
 internal sealed class Cage
 {
-    private static readonly int[] FrontBars = [0, 37, 66, 114, 143, 180];
-    private static readonly int[] RearBars = [30, 60, 90, 120, 150];
-    private float _depth;
+    private SeatView _view;
     private Node2D? _shadow;
     private Node2D? _back;
     private Node2D? _front;
@@ -17,7 +15,7 @@ internal sealed class Cage
     private bool _landed;
     private static AudioStreamWav? _clang;
 
-    public void Place(Node parent, Rect2 box, ulong now)
+    public void Place(Node parent, Rect2 box, ulong now, float facing)
     {
         if (!GodotObject.IsInstanceValid(_shadow) || !GodotObject.IsInstanceValid(_front) || !GodotObject.IsInstanceValid(_back))
         {
@@ -34,10 +32,10 @@ internal sealed class Cage
         float height = box.Size.Y * 1.36f + Mathf.Clamp(box.Size.Y * .44f, 50, 136);
         float width = Mathf.Max(box.Size.X * 1.10f, box.Size.Y * .82f);
         // Keep the apparent camera angle stable across narrow and wide hitboxes.
-        float depth = Mathf.Min(34, 94 * .39f * (width / 200) / (height / 300));
-        if (!Mathf.IsEqualApprox(depth, _depth))
+        var view = new SeatView(facing, width, height);
+        if (!view.Across.IsEqualApprox(_view.Across) || !view.Forward.IsEqualApprox(_view.Forward))
         {
-            _depth = depth;
+            _view = view;
             _shadow!.QueueRedraw();
             _front!.QueueRedraw();
             _back!.QueueRedraw();
@@ -60,7 +58,7 @@ internal sealed class Cage
             float bounce = Mathf.Min((elapsed - impact) / .16f, 1);
             offset = height * .16f * bounce * (1 - bounce);
         }
-        var topLeft = new Vector2(box.GetCenter().X - width / 2, box.End.Y - (260 + depth * .45f) * height / 300);
+        var topLeft = new Vector2(box.GetCenter().X - width / 2, box.End.Y - (260 + _view.Depth * .45f) * height / 300);
         var pose = new Transform2D(new(width / 200, 0), new(0, height / 300), topLeft);
         _shadow!.GlobalTransform = pose;
         pose.Origin -= Vector2.Down * offset;
@@ -85,64 +83,77 @@ internal sealed class Cage
     {
         for (int i = 0; i < 5; i++)
         {
-            node.DrawSetTransform(new Vector2(100, 260), 0, new Vector2(1, _depth / 94));
-            node.DrawCircle(Vector2.Zero, 106 - i * 5, new Color(0, 0, 0, .13f));
+            float r = 1.10f - i * .06f;
+            node.DrawColoredPolygon(new[] {
+                _view.Point(-r, -r, 260), _view.Point(r, -r, 260),
+                _view.Point(r, r, 260), _view.Point(-r, r, 260)
+            }, new Color(0, 0, 0, .12f));
         }
     }
 
     private void DrawLayer(Node2D node, bool behind)
     {
-        var edge = new Color("171721");
-        var metal = new Color(behind ? "363441" : "535060");
-        var light = new Color(behind ? "635962" : "b99568");
-        void Beam(Vector2 a, Vector2 b, float thickness)
+        var edge = new Color("16151e");
+        var steel = new Color(behind ? "353443" : "545263");
+        var rim = new Color(behind ? "69575a" : "c4a06a");
+        void Beam(Vector2 a, Vector2 b, float width)
         {
-            node.DrawLine(a, b, edge, thickness + 3, true);
-            node.DrawLine(a, b, metal, thickness, true);
-            var rim = (b - a).Normalized().Orthogonal() * (thickness * .32f);
-            node.DrawLine(a + rim, b + rim, light, 1.4f, true);
+            node.DrawLine(a, b, edge, width + 3, true);
+            node.DrawLine(a, b, steel, width, true);
+            var n = (b - a).Normalized().Orthogonal();
+            if (n.Y > 0) n = -n;
+            node.DrawLine(a + n * width * .32f, b + n * width * .32f, rim, 1.5f, true);
         }
-        // Each hoop is split at the two tangents. The far arcs are occluded by
-        // the seated player, while the near arcs pass in front of their feet.
-        Vector2 Point(float angle, float y) =>
-            new(100 + 94 * Mathf.Cos(angle), y + (behind ? -1 : 1) * _depth * Mathf.Sin(angle));
-        void Hoop(float y)
+        void Rivet(Vector2 p)
         {
-            var path = new Vector2[33];
-            for (int i = 0; i < path.Length; i++) path[i] = Point(i * Mathf.Pi / 32, y);
-            node.DrawPolyline(path, edge, 12, true);
-            node.DrawPolyline(path, metal, 8, true);
-            for (int i = 0; i < path.Length; i++) path[i].Y -= 3;
-            node.DrawPolyline(path, light, 1.6f, true);
+            node.DrawCircle(p, 3.4f, edge);
+            node.DrawCircle(p - Vector2.One * .7f, 2.1f, rim);
         }
-        foreach (int degrees in behind ? RearBars : FrontBars)
+        // The near wall changes sides across the fire. Split both the rails
+        // and uprights by visibility so the seated sprite hides the far wall.
+        float z = behind ? -1 : 1;
+        float side = _view.Turn > 0 ? -z : z;
+        Vector2 P(float x, float d, float y) => _view.Point(x, d, y);
+        void Post(float x, float d, float w) => Beam(P(x,d,38), P(x,d,260), w);
+        if (behind)
         {
-            float angle = Mathf.DegToRad(degrees);
-            Beam(Point(angle, 38), Point(angle, 260), degrees is 0 or 180 ? 7 : 4);
+            foreach (float x in new[] { -.66f, -.33f, 0, .33f, .66f }) Post(x, z, 3);
+            Post(side, z, 7);
         }
-        Hoop(260);
-        Hoop(38);
-        foreach (int degrees in behind ? RearBars : FrontBars)
+        else
         {
-            foreach (float y in new[] { 38f, 260f })
-            {
-                var stud = Point(Mathf.DegToRad(degrees), y);
-                node.DrawCircle(stud, 3.6f, edge);
-                node.DrawCircle(stud - Vector2.One * .7f, 2.2f, light);
-            }
+            Post(-1, z, 7);
+            Post(1, z, 7);
+            Post(-.72f, z, 4);
+            Post(.72f, z, 4);
+        }
+        if (Mathf.Abs(_view.Forward.X) > 5)
+        {
+            Post(side, -.33f, 3);
+            Post(side, .33f, 3);
+        }
+        if (!behind && Mathf.Abs(_view.Forward.X) > .5f) Post(side, -1, 7);
+        foreach (float y in new[] { 38f, 260f })
+        {
+            if (Mathf.Abs(_view.Forward.X) > .5f) Beam(P(side,-1,y), P(side,1,y), 9);
+            Beam(P(-1,z,y), P(1,z,y), 10);
+            foreach (float x in new[] { -.96f, -.44f, .44f, .96f }) Rivet(P(x,z,y));
+            Rivet(P(side,0,y));
         }
         if (behind) return;
-        // The lock bridges the two central uprights, below the character's hands.
-        float latch = 195 + _depth * Mathf.Sin(Mathf.DegToRad(66));
-        Beam(new(61, latch), new(139, latch), 8);
-        var pivot = new Vector2(100, latch + 3);
-        node.DrawArc(pivot, 10, Mathf.Pi, Mathf.Tau, 16, edge, 9, true);
-        node.DrawArc(pivot, 10, Mathf.Pi, Mathf.Tau, 16, light, 4, true);
-        node.DrawRect(new Rect2(82, latch + 2, 36, 31), edge);
-        node.DrawRect(new Rect2(85, latch + 5, 30, 25), new Color("cf8737"));
-        node.DrawRect(new Rect2(85, latch + 5, 30, 5), new Color("ffd783"));
-        node.DrawCircle(new(100, latch + 15), 4, edge);
-        node.DrawLine(new(100, latch + 16), new(100, latch + 24), edge, 4);
+        // Project the whole door hardware onto the front face. Its horizontal
+        // axis follows the rail, and the shackle still hangs vertically.
+        Beam(P(-.72f,1,197), P(.72f,1,197), 7);
+        var pivot = P(0,1,197);
+        var axis = _view.Across / 78;
+        node.DrawSetTransformMatrix(new Transform2D(axis, Vector2.Down, pivot));
+        node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, edge, 9, true);
+        node.DrawArc(new(0,3), 10, Mathf.Pi, Mathf.Tau, 16, rim, 4, true);
+        node.DrawRect(new Rect2(-18,2,36,31), edge);
+        node.DrawRect(new Rect2(-15,5,30,25), new Color("cf8737"));
+        node.DrawRect(new Rect2(-15,5,30,5), new Color("ffd783"));
+        node.DrawCircle(new(0,15), 4, edge);
+        node.DrawLine(new(0,16), new(0,24), edge, 4);
     }
 
     private static void PlayClang(Node parent)
