@@ -4,7 +4,7 @@
   <img src="assets/workshop-cover.png" width="420" alt="The Silent and Defect stand beside a tearful Ironclad wearing the NOOB hat.">
 </p>
 
-**Whoever deals the least damage in a co-op run wears the NOOB hat.** Overtake a teammate and the hat moves to their head. Tie for last and everyone gets a break.
+**Whoever deals the least damage in a co-op run wears the NOOB hat.** Overtake a teammate and the hat moves to their head.
 
 At rest sites, the Cage of Shame drops over the hat wearer with a clang. It uses the same run totals as combat and lets clicks pass through. The clang follows the master and sound effects volume settings.
 
@@ -26,7 +26,7 @@ For Windows and Linux use the mods directory beside the game executable. To unin
 
 ## Check the fit and score
 
-In co-op start with a tie, deal damage with one player, then have the other overtake them. Check the second fight against the meter's whole-run totals. The meter includes the active fight. This build uses its raw DamageDealt score (hitter attribution), even if the overlay is configured to give Vulnerable credit to the applier. No support adjustment or network traffic is added. A tie at the minimum hides the hat, as do missing scores and a fallen wearer. Players are identified by NetId.
+In co-op, deal damage with one player, then have the other overtake them. Check the second fight against the meter's whole-run totals. The meter includes the active fight. This build uses its raw DamageDealt score (hitter attribution), even if the overlay is configured to give Vulnerable credit to the applier. No support adjustment or network traffic is added. Missing scores or a fallen wearer hide the hat. Players are identified by NetId.
 
 The game API and head measurements may change with patches or replacement skins. If the fit is off, capture a screenshot with the character name, game build and any skin mods. For a load problem check the game log for SlayTheNoob and CombatStats.
 

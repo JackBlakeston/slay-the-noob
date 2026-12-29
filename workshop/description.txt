@@ -1,10 +1,7 @@
-[b]The player with the lowest total damage in a co-op run wears the NOOB hat.[/b]
+[b]Whoever deals the least damage in a co-op run wears the NOOB hat.[/b]
 
-At rest sites, a cage drops over the hat wearer. You can still rest, smith and pick options as usual.
+At rest sites, the Cage of Shame drops over their head. Purely cosmetic.
 
-Damage from the current fight counts. If players tie for last, the hat disappears. Cosmetic only.
+Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809103316]StS2 Damage Meter & Logs[/url] 0.9.7 or newer. Enable both mods to see the hat and cage.
 
-[b]Required[/b]
-Subscribe to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809103316]StS2 Damage Meter & Logs[/url] (0.9.7 or newer) and enable both mods on each machine that should show the hat.
-
-Thanks to Keegan for the damage meter and LCyoutousY for the character attachment measurements in [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860231648]Dynamic Santa Hat[/url].
+Thanks to Keegan for the damage meter and LCyoutousY for the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860231648]Dynamic Santa Hat[/url] measurements.

@@ -1,7 +1,7 @@
 {
   "title": "Slay the Noob",
   "visibility": "public",
-  "changeNote": "v0.3.7 — Restored full-height bars on the sides and back. Only the front is open above the rail.",
+  "changeNote": "v0.3.7 — Added the Cage of Shame at rest sites. Preserves your Damage Meter save profile when these are your only two mods.",
   "tags": ["Cosmetics"],
   "dependencies": [3809103316],
   "contentDescriptors": []
